@@ -1,0 +1,137 @@
+<!DOCTYPE html>
+<html>
+<head>
+<meta charset="utf-8">
+<title>Custom Speed Per YouTube Channel</title>
+<style>
+  body {
+    width: 280px;
+    font-family: -apple-system, "Segoe UI", Roboto, Arial, sans-serif;
+    font-size: 13px;
+    margin: 0;
+    padding: 12px;
+    color: #0f0f0f;
+  }
+  h1 {
+    font-size: 14px;
+    margin: 0 0 8px;
+    color: white;
+    text-align: center;
+  }
+  #channelName {
+    font-weight: 600;
+    word-break: break-word;
+  }
+  #customStatus {
+    color: #606060;
+    margin: 6px 0 10px;
+  }
+  #savedCount {
+    color: #ccc;
+  }
+  label {
+    display: block;
+    margin-bottom: 4px;
+    color: #606060;
+  }
+  select {
+    width: 100%;
+    padding: 6px;
+    margin-bottom: 10px;
+    box-sizing: border-box;
+  }
+  .row {
+    display: flex;
+    gap: 6px;
+    margin-bottom: 6px;
+  }
+  button {
+    flex: 1;
+    padding: 7px 6px;
+    border: 1px solid #ccc;
+    border-radius: 4px;
+    background: #f8f8f8;
+    cursor: pointer;
+  }
+  button.primary {
+    background: #065fd4;
+    color: white;
+    border-color: #065fd4;
+  }
+  button:hover { filter: brightness(0.8); }
+  hr {
+    border: none;
+    border-top: 1px solid #eee;
+    margin: 12px 0;
+  }
+  #savedList {
+    list-style: none;
+    margin: 0;
+    padding: 0;
+    max-height: 120px;
+    overflow-y: auto;
+  }
+  #savedList li {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    padding: 4px 0;
+    border-bottom: 1px solid #f2f2f2;
+  }
+  #savedList button {
+    flex: none;
+    padding: 2px 8px;
+  }
+  #status {
+    color: #606060;
+  }
+</style>
+</head>
+<body style="background-color: black;">
+  <h1>Custom Speed Per YouTube Channel</h1>
+  <hr>
+  <div id="status"></div>
+
+  <div id="controls">
+    <div style="color: rgb(228, 226, 226);">Channel: <span id="channelName">—</span></div>
+    <div id="customStatus"></div>
+
+    <label for="speedSelect"  style="color: wheat;">Playback speed</label>
+    <select id="speedSelect">
+      <option value="0.25">0.25x</option>
+      <option value="0.5">0.5x</option>
+      <option value="0.75">0.75x</option>
+      <option value="1">1x (normal)</option>
+      <option value="1.25">1.25x</option>
+      <option value="1.5">1.5x</option>
+      <option value="1.75">1.75x</option>
+      <option value="2">2x</option>
+      <option value="2.5">2.5x</option>
+      <option value="3">3x</option>
+      <option value="3.25">3.25x</option>
+      <option value="3.5">3.5x</option>
+      <option value="3.75">3.75x</option>
+      <option value="4">4x</option>
+    </select>
+
+    <div class="row">
+      <button id="saveChannel" class="primary">Save for this channel</button>
+    </div>
+    <div class="row">
+      <button id="saveDefault">Set as YouTube default speed</button>
+    </div>
+    <div class="row">
+      <button id="removeChannel">Clear custom speed for this channel</button>
+    </div>
+
+    <hr>
+    <div id="manageRow">
+      <button id="manageBtn">Manage saved channels</button>
+      <div id="savedCount"></div>
+    </div>
+    
+  </div>
+
+  <script src="popup.js"></script>
+</body>
+</html>
