@@ -1,13 +1,16 @@
 {
   "manifest_version": 3,
   "name": "Custom Speed Per YouTube Channel",
-  "version": "0.4.4",
+  "version": "0.8.0",
   "author": {
     "email": "tqvwork03@gmail.com"
   },
   "description": "Set and remember a YouTube playback speed per channel, persisted across restarts.",
-  "permissions": ["storage"],
+  "permissions": ["storage", "tabs"],
   "host_permissions": ["*://*.youtube.com/*"],
+  "background": {
+    "service_worker": "background.js"
+  },
   "content_scripts": [
     {
       "matches": ["*://*.youtube.com/*"],

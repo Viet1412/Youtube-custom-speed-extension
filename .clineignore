@@ -1,0 +1,42 @@
+# Dependency directories (Massive token drains)
+node_modules/
+bower_components/
+.npm/
+
+# Build and output directories
+dist/
+build/
+out/
+.next/
+.nuxt/
+target/
+bin/
+obj/
+
+# Version control and IDE system folders
+.git/
+.svn/
+.hg/
+.vscode/
+.idea/
+
+# Media, assets, and binaries (Agents cannot read these as text anyway)
+icons/
+*.png
+*.jpg
+*.jpeg
+*.gif
+*.svg
+*.mp4
+*.mp3
+*.pdf
+*.zip
+*.tar.gz
+
+# Cache, logs, and locks
+*.log
+*.lock
+package-lock.json
+yarn.lock
+pnpm-lock.yaml
+.eslintcache

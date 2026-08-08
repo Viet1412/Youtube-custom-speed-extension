@@ -26,6 +26,18 @@
     return document.querySelector('video');
   }
 
+  function sendBadgeState(channel, speed) {
+    // Fire-and-forget. If the background worker isn't ready yet or the
+    // message fails for any reason, that's not fatal — badge just won't
+    // update for that one tick, and the next applySpeed() call will retry.
+    try {
+      chrome.runtime.sendMessage({ type: 'SPEED_STATE', channel, speed });
+    } catch (e) {
+      // Extension context can be invalidated during a reload while dev
+      // testing — swallow, don't throw and break playback logic.
+    }
+  }
+
   async function getSpeedForChannel(channel) {
     const data = await chrome.storage.local.get(['channelSpeeds', 'defaultSpeed']);
     const channelSpeeds = data.channelSpeeds || {};
@@ -40,7 +52,10 @@
 
   async function applySpeed() {
     const video = getVideo();
-    if (!video) return;
+    if (!video) {
+      sendBadgeState(null, null); // no video on this page → clear badge
+      return;
+    }
     const channel = getChannelName();
     const speed = await getSpeedForChannel(channel);
     if (Math.abs(video.playbackRate - speed) > 0.001) {
@@ -49,6 +64,7 @@
       // clear the guard on next tick so ratechange event doesn't loop
       setTimeout(() => { applying = false; }, 0);
     }
+    sendBadgeState(channel, speed); // always report state, even if rate didn't change
   }
 
   function attachVideoListeners(video) {
