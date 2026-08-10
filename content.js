@@ -5,6 +5,10 @@
 // elements and resets playbackRate on navigation, ads, and quality changes.
 
 (function () {
+  const MIN_SPEED = 0.25;
+  const MAX_SPEED = 5;
+  const VALID_SPEED_STEPS = [0.25, 0.5, 1];
+
   const CHANNEL_SELECTORS = [
     'ytd-video-owner-renderer ytd-channel-name yt-formatted-string a',
     '#upload-info ytd-channel-name a',
@@ -66,6 +70,60 @@
     }
     sendBadgeState(channel, speed); // always report state, even if rate didn't change
   }
+
+  function isEditableTarget(target) {
+    if (!target) return false;
+    const tag = target.tagName;
+    if (tag === 'INPUT' || tag === 'TEXTAREA' || tag === 'SELECT') return true;
+    if (target.isContentEditable) return true;
+    return false;
+  }
+
+  async function adjustSpeedByStep(direction) {
+    const video = getVideo();
+    if (!video) return;
+
+    const channel = getChannelName();
+    if (!channel) return;
+
+    const data = await chrome.storage.local.get(['channelSpeeds', 'defaultSpeed', 'speedStep']);
+    const channelSpeeds = data.channelSpeeds || {};
+    const defaultSpeed = typeof data.defaultSpeed === 'number' ? data.defaultSpeed : 1;
+    const step = VALID_SPEED_STEPS.includes(data.speedStep) ? data.speedStep : 0.25;
+
+    const currentSpeed = Object.prototype.hasOwnProperty.call(channelSpeeds, channel)
+      ? channelSpeeds[channel]
+      : defaultSpeed;
+
+    let newSpeed = direction === 'up' ? currentSpeed + step : currentSpeed - step;
+    newSpeed = Math.min(MAX_SPEED, Math.max(MIN_SPEED, newSpeed));
+    newSpeed = Math.round(newSpeed * 100) / 100;
+
+    if (newSpeed === currentSpeed) return;
+
+    channelSpeeds[channel] = newSpeed;
+    await chrome.storage.local.set({ channelSpeeds });
+
+    await applySpeed();
+  }
+
+  function handleSpeedShortcutKeydown(event) {
+    const isPlainCtrlArrow =
+      event.ctrlKey && !event.metaKey && !event.altKey && !event.shiftKey &&
+      (event.key === 'ArrowUp' || event.key === 'ArrowDown');
+    if (!isPlainCtrlArrow) return;
+    if (event.repeat) return;
+    if (isEditableTarget(event.target)) return;
+
+    const video = getVideo();
+    if (!video) return;
+
+    event.preventDefault();
+    event.stopPropagation();
+    adjustSpeedByStep(event.key === 'ArrowUp' ? 'up' : 'down');
+  }
+
+  document.addEventListener('keydown', handleSpeedShortcutKeydown, true);
 
   function attachVideoListeners(video) {
     if (video.dataset.speedExtAttached) return;

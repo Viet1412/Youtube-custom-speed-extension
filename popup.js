@@ -1,3 +1,5 @@
+const VALID_SPEED_STEPS_POPUP = [0.25, 0.5, 1];
+
 async function getActiveTab() {
   const [tab] = await chrome.tabs.query({ active: true, currentWindow: true });
   return tab;
@@ -95,6 +97,15 @@ async function init() {
   };
 
   document.getElementById('manageBtn').onclick = openManagePage;
+
+  const stepData = await chrome.storage.local.get(['speedStep']);
+  const currentStep = VALID_SPEED_STEPS_POPUP.includes(stepData.speedStep) ? stepData.speedStep : 0.25;
+  document.getElementById('stepSelect').value = String(currentStep);
+
+  document.getElementById('stepSelect').addEventListener('change', async (e) => {
+    const step = parseFloat(e.target.value);
+    await chrome.storage.local.set({ speedStep: step });
+  });
 
   renderSavedCount();
 }

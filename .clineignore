@@ -3,6 +3,9 @@ node_modules/
 bower_components/
 .npm/
 
+# Others
+features-done/
+
 # Build and output directories
 dist/
 build/

@@ -1,12 +1,7 @@
 # AGENTS.md — YouTube Speed Per Channel
 
-This document is written for an AI coding agent that will implement future
-features in this repository **without a human walking it through the
-codebase first.** Read this entire file before touching any code. It is the
-single source of truth for architecture, conventions, known issues, and
-constraints. If something in this file conflicts with what you observe in
-the code, trust the code and treat the mismatch as a documentation bug to
-fix in the same PR.
+This document is written for an AI coding agent that will implement future features in this repository **without a human walking it through the codebase first.** Read this entire file before touching any code. It is the single source of truth for architecture, conventions, known issues, and constraints. 
+If something in this file conflicts with what you observe in the code, trust the code and treat the mismatch as a documentation out-dated/bug to fix in the same PR.
 
 ---
 
@@ -19,9 +14,7 @@ Channels with no saved speed fall back to a global default speed
 (itself configurable, default `1`).
 
 **Stack:** Vanilla JavaScript, HTML, CSS. No framework, no bundler, no
-package.json, no build step, no TypeScript, no npm dependencies. Every file
-in this repo is shipped byte-for-byte to the browser. This is deliberate —
-keep it this way unless a future task explicitly asks for a build pipeline.
+package.json, no build step, no TypeScript, no npm dependencies. Every file in this repo is shipped byte-for-byte to the browser. This is deliberate — keep it this way unless a future task explicitly asks for a build pipeline.
 
 **Target platform:** Chrome, Manifest V3, unpacked/developer-mode install
 (not currently published to the Chrome Web Store).
@@ -31,16 +24,18 @@ keep it this way unless a future task explicitly asks for a build pipeline.
 ## 2. Repository layout
 
 ```
-yt-speed-extension/
+youtube-custom-speed-extension/
 ├── manifest.json     Extension manifest (MV3). Declares permissions,
 │                      content script injection, action/popup, icons.
 ├── content.js         Runs on every youtube.com page. Detects channel +
-│                      video, applies/persists the speed. The core logic.
+│                      video, applies/persists the speed, and handles keyboard
+│                      shortcuts (Ctrl+↑ / Ctrl+↓). The core logic.
 ├── background.js      MV3 service worker. Relays speed state to the
 │                      toolbar badge (chrome.action).
 ├── popup.html         UI shown when the toolbar icon is clicked.
 ├── popup.js           Logic for popup.html: reads current tab state via
-│                      messaging, writes to chrome.storage.local.
+│                      messaging, writes channelSpeeds, defaultSpeed, and
+│                      speedStep to chrome.storage.local.
 ├── manage.html         Full-page UI (opened in a new tab) listing every
 │                      saved channel speed with search + remove + clear-all.
 ├── manage.js          Logic for manage.html.
@@ -119,7 +114,7 @@ Three independent execution contexts exist today:
 
 ## 4. Data model (chrome.storage.local schema)
 
-Two top-level keys, both optional (treat missing as empty/default):
+Three top-level keys, all optional (treat missing as empty/default):
 
 ```jsonc
 {
@@ -127,7 +122,8 @@ Two top-level keys, both optional (treat missing as empty/default):
     "Some Channel Name": 1.5,
     "Another Channel":   2
   },
-  "defaultSpeed": 1
+  "defaultSpeed": 1,
+  "speedStep": 0.25
 }
 ```
 
@@ -138,6 +134,9 @@ Two top-level keys, both optional (treat missing as empty/default):
   that at the storage layer — any float is technically valid).
 - `defaultSpeed` — plain `number`. Applied to any channel with no entry
   in `channelSpeeds`. Defaults to `1` if the key is absent.
+- `speedStep` — plain `number` (`0.25`, `0.5`, or `1`). Step size applied
+  per press of the keyboard shortcuts (`Ctrl+↑` / `Ctrl+↓`). Defaults to `0.25`
+  if absent.
 
 Lookup rule (implemented in `content.js`, `getSpeedForChannel()`):
 `channelSpeeds[channel]` if present, else `defaultSpeed`, else `1`.
@@ -303,6 +302,20 @@ not missed.
 - **Manifest changes require a version bump** in `manifest.json`
   (`"version"`), following semver-ish convention: patch for
   bugfixes/internal changes, minor for new user-facing features.
+- **Auto-save on change vs. Explicit save button:** Controls like setting speed
+  for a channel or setting default speed use explicit save buttons because they
+  have scoped targets and distinct user intents. Global settings with a small
+  fixed set of options (like `speedStep`) use the "auto-save on change" pattern
+  directly on the form field `change` event.
+
+---
+
+## 9.1 Platform notes
+
+- **macOS OS-level keybindings:** On macOS, `Ctrl+↑` and `Ctrl+↓` are bound at the
+  operating system level to Mission Control / App Exposé by default. The OS
+  intercepts these key combinations before Chrome receives them, so the shortcut
+  will not fire on macOS unless the user customizes their macOS System Settings keybindings.
 
 ---
 
@@ -363,11 +376,9 @@ context beyond this file and that one. When a feature is completed:
 1. Update this file (`AGENTS.md`) — repository layout, architecture
    diagram, data model, message contract table, and known-issues list —
    to reflect the new reality. Treat stale docs here as a bug.
-2. Either delete the completed `features.md` and note the shipped feature
-   in this file's history, or rename it (e.g.
-   `features-done-speed-badge.md`) so the next feature's spec doesn't
-   collide with it. Keep exactly one *active* `features.md` describing the
-   feature currently being built.
+2. Remane the completed `features.md` (e.g. `features-speed_badge-done.md`) and 
+   note the shipped feature in this file's history, so the next feature's spec doesn't collide with it. Keep exactly one *active* `features.md` describing
+   the features currently being built.
 
 ---
 
