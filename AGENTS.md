@@ -29,7 +29,8 @@ youtube-custom-speed-extension/
 │                      content script injection, action/popup, icons.
 ├── content.js         Runs on every youtube.com page. Detects channel +
 │                      video, applies/persists the speed, and handles keyboard
-│                      shortcuts (Ctrl+↑ / Ctrl+↓). The core logic.
+│                      shortcuts (Ctrl+↑ / Ctrl+↓ to adjust, Ctrl+0 to clear
+│                      the current channel's custom speed). The core logic.
 ├── background.js      MV3 service worker. Relays speed state to the
 │                      toolbar badge (chrome.action).
 ├── popup.html         UI shown when the toolbar icon is clicked.
@@ -317,6 +318,17 @@ not missed.
   intercepts these key combinations before Chrome receives them, so the shortcut
   will not fire on macOS unless the user customizes their macOS System Settings keybindings.
 
+- **`Ctrl+0` collides with Chrome's own "reset zoom to 100%" shortcut**, on every
+  OS Chrome runs on (not just macOS). `content.js`'s capture-phase listener
+  calls `event.preventDefault()` / `event.stopPropagation()` before Chrome's
+  own accelerator handling runs, the same approach already relied on for
+  `Ctrl+↑` / `Ctrl+↓` intercepting the page-scroll default. This is expected to
+  suppress the zoom reset, but it has not been confirmed against every Chrome
+  version — verify manually (§11) that pressing `Ctrl+0` on a video page clears
+  the saved speed *without* also resetting the page's zoom level. If a future
+  Chrome release stops honoring `preventDefault()` for this accelerator, the two
+  actions will visibly conflict and the shortcut key would need to change.
+
 ---
 
 ## 10. Permissions currently declared
@@ -392,3 +404,17 @@ context beyond this file and that one. When a feature is completed:
 - Rewriting in TypeScript or introducing a build step.
 - Fixing the known issues in §8 as a drive-by inside an unrelated feature
   PR — flag them, don't silently fix them.
+
+---
+
+## 14. Shipped feature history
+
+- **`Ctrl+0` clear-custom-speed shortcut.** Added a `content.js` keydown
+  handler (capture phase, same pattern as the existing `Ctrl+↑`/`Ctrl+↓`
+  handler) that deletes the current channel's entry from `channelSpeeds`
+  and re-applies speed, falling back to `defaultSpeed`. No new storage key,
+  no new message type — reuses the existing `SPEED_STATE` badge-update path
+  via `applySpeed()`. Matches `popup.js`'s pre-existing "Clear custom speed
+  for this channel" button, which now has a keyboard equivalent. See §9.1
+  for the `Ctrl+0` vs. Chrome zoom-reset caveat. No active `features.md`
+  existed for this change; it was scoped and implemented directly.

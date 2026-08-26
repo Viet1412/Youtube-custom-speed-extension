@@ -125,6 +125,44 @@
 
   document.addEventListener('keydown', handleSpeedShortcutKeydown, true);
 
+  function isPlainCtrlZero(event) {
+    return event.ctrlKey && !event.metaKey && !event.altKey && !event.shiftKey &&
+      (event.code === 'Digit0' || event.code === 'Numpad0');
+  }
+
+  async function clearCustomSpeedForChannel() {
+    const channel = getChannelName();
+    if (!channel) return;
+
+    const data = await chrome.storage.local.get(['channelSpeeds']);
+    const channelSpeeds = data.channelSpeeds || {};
+    if (!Object.prototype.hasOwnProperty.call(channelSpeeds, channel)) return; // nothing saved for this channel
+
+    delete channelSpeeds[channel];
+    await chrome.storage.local.set({ channelSpeeds });
+
+    await applySpeed(); // re-apply now so the tab immediately reflects the fallback (default) speed
+  }
+
+  function handleClearSpeedShortcutKeydown(event) {
+    if (!isPlainCtrlZero(event)) return;
+    if (event.repeat) return;
+    if (isEditableTarget(event.target)) return;
+
+    const video = getVideo();
+    if (!video) return;
+
+    // Ctrl+0 is also Chrome's built-in "reset zoom to 100%" shortcut. Suppress
+    // it here the same way Ctrl+Arrow suppresses browser scroll — see
+    // AGENTS.md §9.1 for the platform caveat if this ever stops fully
+    // suppressing the browser zoom action.
+    event.preventDefault();
+    event.stopPropagation();
+    clearCustomSpeedForChannel();
+  }
+
+  document.addEventListener('keydown', handleClearSpeedShortcutKeydown, true);
+
   function attachVideoListeners(video) {
     if (video.dataset.speedExtAttached) return;
     video.dataset.speedExtAttached = 'true';

@@ -3,7 +3,7 @@
 // per-tab toolbar badge via chrome.action, which content scripts
 // cannot call directly.
 
-const BADGE_COLOR_CUSTOM = '#f00028';
+const BADGE_COLOR_CUSTOM = '#b300b3';
 const BADGE_COLOR_DEFAULT = '#909090';  // muted gray: "this is the fallback default speed, not a per-channel override"
 const BADGE_TEXT_COLOR = '#ffffff';
 
